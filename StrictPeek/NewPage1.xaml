@@ -1,0 +1,197 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StrictPeek.NewPage1"
+             BackgroundColor="#F2F4F8">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0" Padding="0">
+
+            <Grid BackgroundColor="White" Padding="16,48,16,0" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="StrictPeek"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#0A0A0A" />
+
+                
+                    <Label x:Name="SubjectLabel" 
+                           Text="Practical Research 2"
+                           FontSize="14"
+                           TextColor="#6B7280" />
+
+             
+                    <Label x:Name="SectionLabel" 
+                           Text="ICT - 301"
+                           FontSize="14"
+                           TextColor="#6B7280"
+                           IsVisible="False" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="1"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="#E5E7EB"
+                        Padding="10,6"
+                        VerticalOptions="Center">
+                    <Label Text="Host"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#374151" />
+                </Border>
+            </Grid>
+
+ 
+            <Label Text="Class lobby"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="#0A0A0A"
+                   Margin="20,24,20,0" />
+
+       
+            <Border StrokeShape="RoundRectangle 20"
+                    BackgroundColor="#0F766E"
+                    Padding="20"
+                    Margin="20,16,20,0">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="SESSION CODE"
+                           FontSize="12"
+                           TextColor="#BBF7D0"
+                           FontAttributes="Bold" />
+                    <Label x:Name="SessionCodeLabel"
+                           Text="K7M 482"
+                           FontSize="48"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+                    <Label Text="Temporary. Ends when you close the class."
+                           FontSize="14"
+                           TextColor="#D1FAE5" />
+                    <Border StrokeShape="RoundRectangle 12"
+                            Stroke="#BBF7D0"
+                            BackgroundColor="Transparent"
+                            Padding="10,6"
+                            HorizontalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCopyCodeClicked" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Copy"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="#BBF7D0" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+     
+            <Border StrokeShape="RoundRectangle 16"
+                    BackgroundColor="White"
+                    Padding="20"
+                    Margin="20,16,20,0">
+                <Grid ColumnDefinitions="*, Auto" VerticalOptions="Center">
+                    <VerticalStackLayout Grid.Column="0" Spacing="4">
+                        <Label Text="Lobby is open"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="#0A0A0A" />
+                        <Label Text="Students can join with the code"
+                               FontSize="14"
+                               TextColor="#6B7280" />
+                    </VerticalStackLayout>
+
+               
+                    <Switch Grid.Column="1" IsToggled="True" Toggled="OnLobbyToggled" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+     
+            <Border StrokeShape="RoundRectangle 16"
+                    BackgroundColor="White"
+                    Padding="20"
+                    Margin="20,16,20,0">
+                <VerticalStackLayout Spacing="16">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0" Text="Joined"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#0A0A0A" />
+                        <Label Grid.Column="1" Text=" students ·  in class ·  remote"
+                               FontSize="12"
+                               TextColor="#6B7280"
+                               VerticalOptions="Center" />
+                    </Grid>
+
+                 
+                    <CollectionView ItemsSource="{Binding Students}" HeightRequest="250">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border StrokeShape="RoundRectangle 16"
+                                        BackgroundColor="#F9FAFB"
+                                        Padding="12"
+                                        Stroke="#E5E7EB"
+                                        Margin="0,4">
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" VerticalOptions="Center">
+
+                                        <Border Grid.Column="0" StrokeShape="RoundRectangle 20"
+                                                BackgroundColor="{Binding AvatarColor}"
+                                                WidthRequest="40"
+                                                HeightRequest="40"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center">
+                                            <Label Text="{Binding Initials}"
+                                                   FontSize="16"
+                                                   FontAttributes="Bold"
+                                                   TextColor="White"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+
+                                        <Label Grid.Column="1" Text="{Binding Name}"
+                                               FontSize="16"
+                                               TextColor="#0A0A0A"
+                                               VerticalOptions="Center" />
+
+                                        <Border Grid.Column="2" StrokeShape="RoundRectangle 100"
+                                                BackgroundColor="{Binding StatusColor}"
+                                                Padding="8,4">
+                                            <Label Text="{Binding Status}"
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"
+                                                   TextColor="White" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label Text="+ 14 more students"
+                           FontSize="14"
+                           TextColor="#6B7280"
+                           HorizontalOptions="Center"
+                           Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+           
+            <Border BackgroundColor="#111827"
+                    StrokeShape="RoundRectangle 16"
+                    Margin="20,24,20,30"
+                    Padding="0">
+                <Button Text="Start class >"
+                        FontSize="18"
+                        FontAttributes="Bold"
+                        TextColor="White"
+                        BackgroundColor="Transparent"
+                        CornerRadius="16"
+                        HeightRequest="56"
+                        HorizontalOptions="Fill"
+                        Clicked="OnStartClassClicked" />
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

@@ -1,0 +1,79 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StrictPeek.NewPage2"
+             Title="Create Room"
+             BackgroundColor="#F2F4F8">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="30">
+
+         
+            <Label Text="Subject Name"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#0A0A0A" />
+
+            <Entry x:Name="SubjectEntry"
+                   Placeholder="Enter subject name"
+                   FontSize="16"
+                   TextColor="#1A1A1A"
+                   BackgroundColor="White"
+                   Margin="0,0,0,10"
+                   HeightRequest="48" />
+
+            <Label Text="Section"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#0A0A0A" />
+
+            <Entry x:Name="SectionEntry"
+                   Placeholder="Enter section"
+                   FontSize="16"
+                   TextColor="#1A1A1A"
+                   BackgroundColor="White"
+                   Margin="0,0,0,20"
+                   HeightRequest="48" />
+
+        
+            <Label Text="Mode"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#0A0A0A" />
+
+            <RadioButton x:Name="ExamModeRadio"
+                         GroupName="ClassModeGroup"
+                         Content="Examination Mode"
+                         FontSize="16"
+                         TextColor="#1A1A1A"
+                         CheckedChanged="OnModeCheckedChanged" />
+
+            <RadioButton x:Name="ClassModeRadio"
+                         GroupName="ClassModeGroup"
+                         Content="Class Mode"
+                         FontSize="16"
+                         TextColor="#1A1A1A"
+                         CheckedChanged="OnModeCheckedChanged" />
+
+            <Label x:Name="SelectedModeLabel"
+                   FontSize="14"
+                   TextColor="#6B7280"
+                   Margin="0,10,0,20"
+                   HorizontalOptions="Start" />
+
+          
+            <Button x:Name="CreateRoomButton"
+                    Text="Create Room"
+                    FontSize="18"
+                    FontAttributes="Bold"
+                    TextColor="White"
+                    BackgroundColor="#0078D7"
+                    CornerRadius="16"
+                    HeightRequest="56"
+                    HorizontalOptions="Fill"
+                    Clicked="OnCreateRoomClicked" />
+
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

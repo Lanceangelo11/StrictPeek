@@ -1,0 +1,26 @@
+<Shell
+    x:Class="StrictPeek.AppShell"
+    xmlns:local="clr-namespace:StrictPeek"
+    Title="StrictPeek">
+
+    <ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+    <ShellContent
+        Title="Class Lobby"
+        ContentTemplate="{DataTemplate local:NewPage1}"
+        Route="NewPage1" />
+
+    <ShellContent
+        Title="Create Room"
+        ContentTemplate="{DataTemplate local:NewPage2}"
+        Route="NewPage2" />
+
+    <ShellContent
+        Title="Faculty Login"
+        ContentTemplate="{DataTemplate local:NewPage3}"
+        Route="NewPage3" />
+
+</Shell>

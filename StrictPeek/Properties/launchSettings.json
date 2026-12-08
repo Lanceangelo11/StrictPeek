@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "StrictPeek": {
+      "commandName": "Project",
+      "remoteDebugEnabled": true
+    }
+  }
+}
