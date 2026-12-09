@@ -1,6 +1,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="StrictPeek.NewPage1"
+             x:Class="StrictPeek.ClassLobbyPage"
              BackgroundColor="#F2F4F8">
 
     <ScrollView>
@@ -167,11 +167,6 @@
                         </CollectionView.ItemTemplate>
                     </CollectionView>
 
-                    <Label Text="+ 14 more students"
-                           FontSize="14"
-                           TextColor="#6B7280"
-                           HorizontalOptions="Center"
-                           Margin="0,8,0,0" />
                 </VerticalStackLayout>
             </Border>
 

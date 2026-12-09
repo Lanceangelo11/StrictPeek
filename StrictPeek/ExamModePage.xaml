@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StrictPeek.ExamModePage"
+             BackgroundColor="#111827"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, *, Auto" Padding="20,24,20,16">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="10">
+            <Label Text="EXAMINATION IN PROGRESS"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   TextColor="#EF4444"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
+
+            <Label x:Name="TimerLabel"
+                   Text="00:00:00"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   TextColor="White"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1" VerticalOptions="Fill">
+            <VerticalStackLayout Spacing="20" VerticalOptions="Center">
+
+            <Border StrokeShape="RoundRectangle 20"
+                    BackgroundColor="#1F2937"
+                    Stroke="#374151"
+                    Padding="24">
+                <VerticalStackLayout Spacing="16">
+
+                    <Label Text="Device Locked"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           HorizontalOptions="Center" />
+
+                    <Label Text="You cannot leave this screen, minimize the app, or use other apps until the exam is submitted."
+                           FontSize="14"
+                           TextColor="#9CA3AF"
+                           HorizontalTextAlignment="Center"
+                           LineHeight="1.4" />
+
+                    <BoxView HeightRequest="1" Color="#374151" Margin="0,10" />
+
+                    <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto" ColumnSpacing="12" RowSpacing="10">
+                        <Label Grid.Row="0" Grid.Column="0" Text="Subject" FontSize="14" TextColor="#9CA3AF" VerticalOptions="Start"/>
+                        <Label Grid.Row="0" Grid.Column="1" x:Name="SubjectLabel" Text="Practical Research 2" FontSize="14" FontAttributes="Bold" TextColor="White" LineBreakMode="WordWrap"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Text="Student" FontSize="14" TextColor="#9CA3AF" VerticalOptions="Start"/>
+                        <Label Grid.Row="1" Grid.Column="1" x:Name="StudentNameLabel" Text="Juan Dela Cruz" FontSize="14" FontAttributes="Bold" TextColor="White" LineBreakMode="WordWrap"/>
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                <Ellipse Fill="#EF4444" WidthRequest="8" HeightRequest="8" />
+                <Label Text="Active Monitoring" FontSize="12" TextColor="#EF4444" VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="2"
+                BackgroundColor="#EF4444"
+                StrokeShape="RoundRectangle 12"
+                Padding="0">
+            <Button Text="Submit Exam &amp; Unlock"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    TextColor="White"
+                    BackgroundColor="Transparent"
+                    HeightRequest="56"
+                    Clicked="OnSubmitExamClicked" />
+        </Border>
+
+    </Grid>
+</ContentPage>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StrictPeek.Components.ClassModeStatusView"
+             x:DataType="viewModels:ClassModeViewModel"
+             xmlns:viewModels="clr-namespace:StrictPeek.ViewModels"
+             xmlns:services="clr-namespace:StrictPeek.Services">
+
+    <Border StrokeShape="RoundRectangle 12"
+            BackgroundColor="{Binding StatusColor}"
+            Padding="16,12"
+            Stroke="{Binding BorderColor}"
+            StrokeThickness="1"
+            HorizontalOptions="Fill"
+            VerticalOptions="Center">
+
+        <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12" VerticalOptions="Center">
+
+            <!-- Status Icon -->
+            <Border Grid.Column="0"
+                    StrokeShape="RoundRectangle 20"
+                    BackgroundColor="{Binding IconBackgroundColor}"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center">
+                <Label Text="{Binding StatusIcon}"
+                       FontSize="18"
+                       TextColor="White"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+
+            <!-- Status Text -->
+            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                <Label Text="{Binding ModeText}"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{Binding TextColor}" />
+                <Label Text="{Binding DetailText}"
+                       FontSize="12"
+                       TextColor="{Binding DetailTextColor}" />
+            </VerticalStackLayout>
+
+            <!-- Toggle Button -->
+            <Switch Grid.Column="2"
+                    IsToggled="{Binding IsClassModeEnabled, Mode=TwoWay}"
+                    OnColor="#10B981"
+                    ThumbColor="White"
+                    HorizontalOptions="End"
+                    VerticalOptions="Center"
+                    Toggled="OnClassModeToggled" />
+        </Grid>
+    </Border>
+</ContentView>

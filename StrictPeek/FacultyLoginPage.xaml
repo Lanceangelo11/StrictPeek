@@ -1,0 +1,42 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StrictPeek.FacultyLoginPage"
+             Title="Faculty Login"
+             BackgroundColor="#F2F4F8">
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="24">
+            <Label Text="Faculty Login"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="#0A0A0A" />
+
+            <Entry x:Name="UsernameEntry"
+                   Placeholder="Enter username"
+                   FontSize="16"
+                   TextColor="#1A1A1A"
+                   BackgroundColor="White"
+                   HeightRequest="48"
+                   ReturnType="Next" />
+
+            <Entry x:Name="PasswordEntry"
+                   Placeholder="Enter password"
+                   IsPassword="True"
+                   FontSize="16"
+                   TextColor="#1A1A1A"
+                   BackgroundColor="White"
+                   HeightRequest="48"
+                   ReturnType="Go" />
+
+            <Button x:Name="CreateRoomButton"
+                    Text="Login"
+                    FontSize="18"
+                    FontAttributes="Bold"
+                    TextColor="White"
+                    BackgroundColor="#0078D7"
+                    CornerRadius="16"
+                    HeightRequest="56"
+                    HorizontalOptions="Fill"
+                    Clicked="OnloginClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

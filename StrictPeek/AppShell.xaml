@@ -1,7 +1,10 @@
 <Shell
     x:Class="StrictPeek.AppShell"
     xmlns:local="clr-namespace:StrictPeek"
-    Title="StrictPeek">
+    Title="StrictPeek"
+    Shell.NavBarIsVisible="False"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.TabBarIsVisible="False">
 
     <ShellContent
         Title="Home"
@@ -9,18 +12,23 @@
         Route="MainPage" />
 
     <ShellContent
+        Title="Dashboard"
+        ContentTemplate="{DataTemplate local:Dashboard}"
+        Route="Dashboard" />
+
+    <ShellContent
         Title="Class Lobby"
-        ContentTemplate="{DataTemplate local:NewPage1}"
-        Route="NewPage1" />
+        ContentTemplate="{DataTemplate local:ClassLobbyPage}"
+        Route="ClassLobbyPage" />
 
     <ShellContent
         Title="Create Room"
-        ContentTemplate="{DataTemplate local:NewPage2}"
-        Route="NewPage2" />
+        ContentTemplate="{DataTemplate local:CreateRoomPage}"
+        Route="CreateRoomPage" />
 
     <ShellContent
         Title="Faculty Login"
-        ContentTemplate="{DataTemplate local:NewPage3}"
-        Route="NewPage3" />
+        ContentTemplate="{DataTemplate local:FacultyLoginPage}"
+        Route="FacultyLoginPage" />
 
 </Shell>

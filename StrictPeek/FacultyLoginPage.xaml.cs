@@ -1,8 +1,8 @@
 namespace StrictPeek;
 
-public partial class NewPage3 : ContentPage
+public partial class FacultyLoginPage : ContentPage
 {
-	public NewPage3()
+	public FacultyLoginPage()
 	{
 		InitializeComponent();
 	}
@@ -24,6 +24,6 @@ public partial class NewPage3 : ContentPage
         await this.DisplayAlertAsync("Login Successful",
             $"Username: {username}\nPassword: {password}",
             "OK");
-        await Navigation.PushAsync(new NewPage2());
+        await Navigation.PushAsync(new Dashboard());
     }
 }

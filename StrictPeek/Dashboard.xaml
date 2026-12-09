@@ -1,0 +1,130 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StrictPeek.Dashboard"
+             Title="Dashboard"
+             BackgroundColor="#F2F4F8"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20,40,20,20">
+
+            <Grid>
+                <BoxView Color="#72c1f5" Margin="6,6,0,0" />
+                <Border BackgroundColor="#ffffff"
+                        Padding="20"
+                        Stroke="#72c1f5"
+                        StrokeThickness="1.5"
+                        Margin="0,0,0,0">
+                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="16">
+                        <Border Grid.Column="0"
+                                StrokeShape="RoundRectangle 24"
+                                BackgroundColor="#72c1f5"
+                                WidthRequest="56"
+                                HeightRequest="56"
+                                VerticalOptions="Center">
+                            <Label x:Name="UserInitialsLabel"
+                                   Text="FA"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                            <Label x:Name="UserNameLabel"
+                                   Text="Faculty Name"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="#72c1f5" />
+                            <Label x:Name="UserRoleLabel"
+                                   Text="Faculty"
+                                   FontSize="14"
+                                   TextColor="#4B5563" />
+                        </VerticalStackLayout>
+
+                        <Button Grid.Column="2"
+                                Text="Settings"
+                                BackgroundColor="Transparent"
+                                TextColor="#72c1f5"
+                                Clicked="OnSettingsClicked" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Label Text="Quick Actions"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#72c1f5" />
+
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="12" RowDefinitions="Auto, Auto" RowSpacing="12">
+
+                <Grid Grid.Column="0" Grid.Row="0" HorizontalOptions="Fill">
+                    <BoxView Color="#72c1f5" Margin="6,6,0,0" />
+                    <Border BackgroundColor="#ffffff" Padding="20" Stroke="#72c1f5" StrokeThickness="1.5" Margin="0,0,6,6" HorizontalOptions="Fill">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCreateRoomTapped" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                            <Border StrokeShape="RoundRectangle 12" BackgroundColor="#72c1f5" WidthRequest="48" HeightRequest="48" HorizontalOptions="Center">
+                                <Label Text="+" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Text="Create Room" FontSize="16" FontAttributes="Bold" TextColor="#72c1f5" />
+                            <Label Text="Start a new session" FontSize="12" TextColor="#4B5563" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Column="1" Grid.Row="0" HorizontalOptions="Fill">
+                    <BoxView Color="#72c1f5" Margin="6,6,0,0" />
+                    <Border BackgroundColor="#ffffff" Padding="20" Stroke="#72c1f5" StrokeThickness="1.5" Margin="0,0,6,6" HorizontalOptions="Fill">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnMyRoomsTapped" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                            <Border StrokeShape="RoundRectangle 12" BackgroundColor="#72c1f5" WidthRequest="48" HeightRequest="48" HorizontalOptions="Center">
+                                <Label Text="Rooms" FontSize="14" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Text="My Rooms" FontSize="16" FontAttributes="Bold" TextColor="#72c1f5" />
+                            <Label Text="View your sessions" FontSize="12" TextColor="#4B5563" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Column="0" Grid.Row="1" HorizontalOptions="Fill">
+                    <BoxView Color="#72c1f5" Margin="6,6,0,0" />
+                    <Border BackgroundColor="#ffffff" Padding="20" Stroke="#72c1f5" StrokeThickness="1.5" Margin="0,0,6,6" HorizontalOptions="Fill">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnHistoryTapped" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                            <Border StrokeShape="RoundRectangle 12" BackgroundColor="#72c1f5" WidthRequest="48" HeightRequest="48" HorizontalOptions="Center">
+                                <Label Text="History" FontSize="14" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Text="History" FontSize="16" FontAttributes="Bold" TextColor="#72c1f5" />
+                            <Label Text="Past sessions and reports" FontSize="12" TextColor="#4B5563" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Column="1" Grid.Row="1" HorizontalOptions="Fill">
+                    <BoxView Color="#72c1f5" Margin="6,6,0,0" />
+                    <Border BackgroundColor="#ffffff" Padding="20" Stroke="#72c1f5" StrokeThickness="1.5" Margin="0,0,6,6" HorizontalOptions="Fill">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSettingsTapped" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                            <Border StrokeShape="RoundRectangle 12" BackgroundColor="#72c1f5" WidthRequest="48" HeightRequest="48" HorizontalOptions="Center">
+                                <Label Text="Settings" FontSize="14" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <Label Text="Settings" FontSize="16" FontAttributes="Bold" TextColor="#72c1f5" />
+                            <Label Text="App preferences" FontSize="12" TextColor="#4B5563" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

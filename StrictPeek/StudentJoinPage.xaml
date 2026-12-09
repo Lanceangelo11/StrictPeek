@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StrictPeek.StudentJoinPage"
+             BackgroundColor="White"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0" Padding="0,20,0,20">
+
+           
+            <Grid BackgroundColor="White" Padding="16,20,16,0" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="StrictPeek"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="#0A0A0A" />
+                </VerticalStackLayout>
+
+                <Border Grid.Column="1"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="#E5E7EB"
+                        Padding="10,6"
+                        VerticalOptions="Center">
+                    <Label Text="Student"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#374151" />
+                </Border>
+            </Grid>
+
+        
+            <Label Text="Join your class"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="#0A0A0A"
+                   Margin="20,24,20,0" />
+
+            <Label Text="Enter the code provided your teacher shows on the board. No login required."
+                   FontSize="14"
+                   TextColor="#6B7280"
+                   Margin="20,4,20,0" />
+
+          
+            <Label Text="Class Code"
+                   FontSize="14"
+                   FontAttributes="Bold"
+                   TextColor="#0A0A0A"
+                   Margin="20,24,20,8" />
+            <Border StrokeShape="RoundRectangle 12" Stroke="#E5E7EB" StrokeThickness="1" Margin="20,0">
+                <Entry x:Name="ClassCodeEntry"
+                       Placeholder="e.g. K7 M482"
+                       FontSize="16"
+                       TextColor="#1A1A1A"
+                       BackgroundColor="Transparent"
+                       HeightRequest="48"
+                       Margin="10,0"/>
+            </Border>
+
+       
+            <Label Text="Your name"
+                   FontSize="14"
+                   FontAttributes="Bold"
+                   TextColor="#0A0A0A"
+                   Margin="20,16,20,8" />
+            <Border StrokeShape="RoundRectangle 12" Stroke="#E5E7EB" StrokeThickness="1" Margin="20,0">
+                <Entry x:Name="YourNameEntry"
+                       Placeholder="Enter your full name"
+                       FontSize="16"
+                       TextColor="#1A1A1A"
+                       BackgroundColor="Transparent"
+                       HeightRequest="48"
+                       Margin="10,0"/>
+            </Border>
+
+         
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="#E5E7EB"
+                    StrokeThickness="1"
+                    BackgroundColor="White"
+                    Padding="16"
+                    Margin="20,24,20,10">
+                <Grid ColumnDefinitions="*" ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0" Spacing="4">
+                        <Label Text="Your phone stays yours"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="#111827" />
+                        <Label Text="Strictly Phone only knows if this app is on your screen. It cannot see your other apps, messages or photos, and it never locks your phone."
+                               FontSize="13"
+                               TextColor="#6B7280"
+                               LineHeight="1.3" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            
+            <Button x:Name="JoinRoomButton"
+                    Text="Join class >"
+                    FontSize="18"
+                    FontAttributes="Bold"
+                    TextColor="White"
+                    BackgroundColor="#0078D7"
+                    CornerRadius="16"
+                    HeightRequest="56"
+                    HorizontalOptions="Fill"
+                    Margin="20,10,20,0"
+                    Clicked="OnJoinRoomClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
