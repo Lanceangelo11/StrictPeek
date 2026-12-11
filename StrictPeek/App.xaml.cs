@@ -28,6 +28,20 @@ public partial class App : Application
         SubscribeDeviceEvents();
 
         var window = new Window(new AppShell());
+
+        // --- ITO YUNG BAGONG DAGDAG PARA SA WINDOWS ---
+        window.Title = string.Empty; // Tinatanggal yung text na "StrictPeek" sa title bar
+
+#if WINDOWS
+        Microsoft.Maui.Handlers.WindowHandler.Mapper.AppendToMapping(nameof(IWindow), (handler, view) =>
+        {
+            var nativeWindow = handler.PlatformView;
+            // Ito ang nag-aalis ng title bar sa Windows
+            nativeWindow.ExtendsContentIntoTitleBar = true; 
+        });
+#endif
+        // ----------------------------------------------
+
         window.Stopped += OnWindowStopped;
         window.Resumed += OnWindowResumed;
         window.Destroying += OnWindowDestroying;

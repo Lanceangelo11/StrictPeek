@@ -12,12 +12,26 @@ public partial class MainPage : ContentPage
 
     private async void OnStudentClicked(object? sender, EventArgs e)
     {
-        await NavigateToAsync(new StudentJoinPage());
+        try
+        {
+            await NavigateToAsync(new StudentJoinPage());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not open student join page: {ex}");
+        }
     }
 
     private async void OnFacultyClicked(object? sender, EventArgs e)
     {
-        await NavigateToAsync(new FacultyLoginPage());
+        try
+        {
+            await NavigateToAsync(new FacultyLoginPage());
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not open faculty login page: {ex}");
+        }
     }
 
     private async Task NavigateToAsync(Page page)

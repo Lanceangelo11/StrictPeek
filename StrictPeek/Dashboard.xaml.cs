@@ -79,22 +79,50 @@ public partial class Dashboard : ContentPage
 
     private async void OnMyRoomsTapped(object? sender, TappedEventArgs e)
     {
-        await ShowInformationAsync("Info", "You're already on the Dashboard.");
+        try
+        {
+            await ShowInformationAsync("Info", "You're already on the Dashboard.");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not show dashboard info: {ex}");
+        }
     }
 
     private async void OnHistoryTapped(object? sender, TappedEventArgs e)
     {
-        await ShowInformationAsync("Coming Soon", "History page is not implemented yet.");
+        try
+        {
+            await ShowInformationAsync("Coming Soon", "History page is not implemented yet.");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not show history info: {ex}");
+        }
     }
 
     private async void OnSettingsTapped(object? sender, TappedEventArgs e)
     {
-        await ShowInformationAsync("Coming Soon", "Settings page is not implemented yet.");
+        try
+        {
+            await ShowInformationAsync("Coming Soon", "Settings page is not implemented yet.");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not show settings info: {ex}");
+        }
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e)
     {
-        await ShowInformationAsync("Coming Soon", "Settings page is not implemented yet.");
+        try
+        {
+            await ShowInformationAsync("Coming Soon", "Settings page is not implemented yet.");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not show settings info: {ex}");
+        }
     }
 
     private async Task ShowInformationAsync(string title, string message)
