@@ -1,31 +1,22 @@
 using System;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Configuration.Json; 
 using Supabase;
 
 namespace StrictPeek.Services;
 
-public class SupabaseService
+public sealed class SupabaseService
 {
-    private static SupabaseService? _instance;
+    private static readonly Lazy<SupabaseService> InstanceHolder = new(() => new SupabaseService());
     private readonly Client _client;
-    private bool _isInitialized = false;
+    private readonly SemaphoreSlim _initializationLock = new(1, 1);
+    private volatile bool _isInitialized;
     private readonly string _supabaseUrl;
     private readonly string _supabaseAnonKey;
 
-    public static SupabaseService Instance
-    {
-        get
-        {
-            if (_instance == null)
-            {
-                _instance = new SupabaseService();
-            }
-            return _instance;
-        }
-    }
+    public static SupabaseService Instance => InstanceHolder.Value;
 
     private SupabaseService()
     {
@@ -53,17 +44,31 @@ public class SupabaseService
 
     public async Task InitializeAsync()
     {
-        if (_isInitialized) return;
+        if (_isInitialized)
+        {
+            return;
+        }
 
+        await _initializationLock.WaitAsync();
         try
         {
+            if (_isInitialized)
+            {
+                return;
+            }
+
             await _client.InitializeAsync();
             _isInitialized = true;
             System.Diagnostics.Debug.WriteLine($"Supabase initialized: {_supabaseUrl}");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Supabase initialization failed: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Supabase initialization failed: {ex}");
+            throw;
+        }
+        finally
+        {
+            _initializationLock.Release();
         }
     }
 

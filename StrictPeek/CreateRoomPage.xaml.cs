@@ -1,6 +1,5 @@
 using Microsoft.Maui.Controls;
 using System;
-using System.Security.Cryptography;
 using StrictPeek.Services;
 
 namespace StrictPeek;
@@ -11,9 +10,14 @@ public partial class CreateRoomPage : ContentPage
     private string SessionCode { get; set; } = string.Empty;
     private readonly RoomService _roomService = new RoomService();
 
-    public CreateRoomPage()
+    
+    private readonly Guid _hostId;
+
+ 
+    public CreateRoomPage(Guid hostId)
     {
         InitializeComponent();
+        _hostId = hostId; 
 
         ClassModeRadio.IsChecked = true;
         SelectedModeLabel.Text = "Selected mode: Class Mode";
@@ -51,42 +55,54 @@ public partial class CreateRoomPage : ContentPage
 
     private async void OnCreateRoomClicked(object? sender, EventArgs e)
     {
-        string subject = SubjectEntry.Text?.Trim() ?? string.Empty;
-        string section = SectionEntry.Text?.Trim() ?? string.Empty;
-
-        if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(section))
-        {
-            await DisplayAlertAsync("Missing Info", "Please enter a subject and section.", "OK");
-            return;
-        }
-
         try
         {
-            SessionCode = GenerateRoomCode();
-
-            Guid hostId = Guid.NewGuid();
-
-            var newRoom = await _roomService.CreateRoomAsync(subject, section, _selectedMode, hostId, SessionCode);
-
-            if (newRoom == null)
+            if (_hostId == Guid.Empty)
             {
-                await DisplayAlertAsync("Error", "Failed to create room in the database.", "OK");
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                    DisplayAlertAsync("Sign In Required", "Please sign in before creating a room.", "OK"));
                 return;
             }
 
-            await DisplayAlertAsync("Room Created", $"Code: {SessionCode}", "OK");
+            string subject = SubjectEntry.Text?.Trim() ?? string.Empty;
+            string section = SectionEntry.Text?.Trim() ?? string.Empty;
 
-            await Navigation.PushAsync(new ClassLobbyPage
+            if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(section))
+            {
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                    DisplayAlertAsync("Missing Info", "Please enter a subject and section.", "OK"));
+                return;
+            }
+
+            SessionCode = GenerateRoomCode();
+
+           
+
+            var newRoom = await _roomService.CreateRoomAsync(subject, section, _selectedMode, _hostId, SessionCode);
+
+            if (newRoom == null)
+            {
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                    DisplayAlertAsync("Error", "Failed to create room in the database.", "OK"));
+                return;
+            }
+
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Room Created", $"Code: {SessionCode}", "OK"));
+
+            await MainThread.InvokeOnMainThreadAsync(() => Navigation.PushAsync(new ClassLobbyPage
             {
                 SessionCode = newRoom.Code,
                 Subject = newRoom.Subject,
                 Section = newRoom.Section,
                 Mode = newRoom.Mode
-            });
+            }));
         }
         catch (Exception ex)
         {
-            await DisplayAlertAsync("Connection Error", $"Could not connect to server: {ex.Message}", "OK");
+            System.Diagnostics.Debug.WriteLine($"Room creation failed: {ex}");
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Connection Error", $"Could not connect to server: {ex.Message}", "OK"));
         }
     }
 }

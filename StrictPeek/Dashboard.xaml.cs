@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using StrictPeek.Models;
 using StrictPeek.Services;
 using System;
 using System.Linq;
@@ -9,61 +10,102 @@ namespace StrictPeek;
 public partial class Dashboard : ContentPage
 {
     private readonly RoomService _roomService = new RoomService();
+    private readonly FacultyAccount _currentFaculty;
 
-    public Dashboard()
+    
+    public Dashboard(FacultyAccount faculty)
     {
+        ArgumentNullException.ThrowIfNull(faculty);
         InitializeComponent();
+        _currentFaculty = faculty;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await LoadDashboardDataAsync();
+        try
+        {
+            await LoadDashboardDataAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Dashboard appearance failed: {ex}");
+        }
     }
 
     private async Task LoadDashboardDataAsync()
     {
         try
         {
-            Guid fakeHostId = Guid.Empty;
+            var fullName = _currentFaculty.FullName ?? string.Empty;
+            var names = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var initials = names.Length >= 2
+                ? $"{names[0][0]}{names[^1][0]}".ToUpper()
+                : names.Length == 1
+                    ? names[0][..Math.Min(2, names[0].Length)].ToUpper()
+                    : string.Empty;
 
-            var rooms = await _roomService.GetRoomsByHostAsync(fakeHostId);
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                UserNameLabel.Text = fullName;
+                UserInitialsLabel.Text = initials;
+            });
 
+            var rooms = await _roomService.GetRoomsByHostAsync(_currentFaculty.Id);
             int activeCount = rooms?.Count(r => r.Status == "active" || r.Status == "scheduled") ?? 0;
-
-            UserInitialsLabel.Text = "FA";
-            UserNameLabel.Text = "Faculty User";
-            UserRoleLabel.Text = $"Faculty • {activeCount} Active Room{(activeCount == 1 ? "" : "s")}";
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                UserRoleLabel.Text = $"Faculty • {activeCount} Active Room{(activeCount == 1 ? "" : "s")}");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Error loading dashboard: {ex.Message}");
-            UserRoleLabel.Text = "Faculty";
+            System.Diagnostics.Debug.WriteLine($"Error loading dashboard: {ex}");
+            await MainThread.InvokeOnMainThreadAsync(() => UserRoleLabel.Text = "Faculty");
         }
     }
 
     private async void OnCreateRoomTapped(object? sender, TappedEventArgs e)
     {
-        await Navigation.PushAsync(new CreateRoomPage());
+        try
+        {
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                Navigation.PushAsync(new CreateRoomPage(_currentFaculty.Id)));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not open room creation: {ex}");
+            await ShowInformationAsync("Navigation Error", "Could not open room creation.");
+        }
     }
 
     private async void OnMyRoomsTapped(object? sender, TappedEventArgs e)
     {
-        await DisplayAlertAsync("Info", "You're already on the Dashboard.", "OK");
+        await ShowInformationAsync("Info", "You're already on the Dashboard.");
     }
 
     private async void OnHistoryTapped(object? sender, TappedEventArgs e)
     {
-        await DisplayAlertAsync("Coming Soon", "History page is not implemented yet.", "OK");
+        await ShowInformationAsync("Coming Soon", "History page is not implemented yet.");
     }
 
     private async void OnSettingsTapped(object? sender, TappedEventArgs e)
     {
-        await DisplayAlertAsync("Coming Soon", "Settings page is not implemented yet.", "OK");
+        await ShowInformationAsync("Coming Soon", "Settings page is not implemented yet.");
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e)
     {
-        await DisplayAlertAsync("Coming Soon", "Settings page is not implemented yet.", "OK");
+        await ShowInformationAsync("Coming Soon", "Settings page is not implemented yet.");
+    }
+
+    private async Task ShowInformationAsync(string title, string message)
+    {
+        try
+        {
+            await MainThread.InvokeOnMainThreadAsync(() => DisplayAlertAsync(title, message, "OK"));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not display dashboard message: {ex}");
+        }
     }
 }

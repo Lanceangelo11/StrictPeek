@@ -3,6 +3,7 @@ using StrictPeek.Models;
 using StrictPeek.Services;
 using Supabase.Realtime.PostgresChanges;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using static Supabase.Realtime.PostgresChanges.PostgresChangesOptions;
 
@@ -19,7 +20,7 @@ public partial class StudentLobbyPage : ContentPage
 
     private Guid _currentRoomId;
     private Supabase.Realtime.RealtimeChannel? _realtimeChannel;
-    private bool _hasHandledActiveRoom;
+    private int _hasHandledActiveRoom;
 
     public StudentLobbyPage()
     {
@@ -55,7 +56,8 @@ public partial class StudentLobbyPage : ContentPage
             var room = await roomService.GetRoomByCodeAsync(SessionCode);
             if (room is null)
             {
-                await DisplayAlertAsync("Room unavailable", "Room not found in the database.", "OK");
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                    DisplayAlertAsync("Room unavailable", "Room not found in the database.", "OK"));
                 return;
             }
 
@@ -65,7 +67,8 @@ public partial class StudentLobbyPage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error opening student lobby: {ex}");
-            await DisplayAlertAsync("Connection error", "Could not load the student lobby. Check your connection and try again.", "OK");
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Connection error", "Could not load the student lobby. Check your connection and try again.", "OK"));
         }
     }
 
@@ -73,10 +76,24 @@ public partial class StudentLobbyPage : ContentPage
     {
         base.OnDisappearing();
 
-        if (_realtimeChannel is not null)
+        var channel = _realtimeChannel;
+        _realtimeChannel = null;
+        if (channel is not null)
         {
-            SupabaseService.Instance.Client.Realtime.Remove(_realtimeChannel);
-            _realtimeChannel = null;
+            _ = Task.Run(() => UnsubscribeRealtime(channel));
+        }
+    }
+
+    private void UnsubscribeRealtime(Supabase.Realtime.RealtimeChannel channel)
+    {
+        try
+        {
+            channel.Unsubscribe();
+            SupabaseService.Instance.Client.Realtime.Remove(channel);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error closing student-lobby realtime channel: {ex}");
         }
     }
 
@@ -87,29 +104,17 @@ public partial class StudentLobbyPage : ContentPage
         _realtimeChannel = channel;
 
         channel.OnPostgresChange(
-            (_, change) =>
+            (sender, change) =>
             {
                 var updatedRoom = change.Model<Room>();
 
-                if (updatedRoom != null && updatedRoom.Id == _currentRoomId &&
-                    updatedRoom.Status == "active" && !_hasHandledActiveRoom)
+                if (updatedRoom is not null &&
+                    updatedRoom.Id == _currentRoomId &&
+                    updatedRoom.Status == "active" &&
+                    Interlocked.Exchange(ref _hasHandledActiveRoom, 1) == 0)
                 {
-                    _hasHandledActiveRoom = true;
                     MainThread.BeginInvokeOnMainThread(async () =>
-                    {
-                        if (updatedRoom.Mode == "Examination Mode")
-                        {
-                            await Navigation.PushAsync(new ExamModePage
-                            {
-                                Subject = Subject,
-                                StudentName = StudentName
-                            });
-                        }
-                        else
-                        {
-                            await DisplayAlertAsync("Class Started", "Your teacher has started the class!", "OK");
-                        }
-                    });
+                        await HandleRoomActivatedAsync(updatedRoom));
                 }
             },
             ListenType.Updates,
@@ -117,22 +122,54 @@ public partial class StudentLobbyPage : ContentPage
         );
 
         await channel.Subscribe();
+        if (_realtimeChannel != channel)
+        {
+            _ = Task.Run(() => UnsubscribeRealtime(channel));
+        }
     }
 
-    private async void OnLeaveClassClicked(object sender, EventArgs e)
+    private async Task HandleRoomActivatedAsync(Room updatedRoom)
+    {
+        try
+        {
+            if (updatedRoom.Mode == "Examination Mode")
+            {
+                await MainThread.InvokeOnMainThreadAsync(() => Navigation.PushAsync(new ExamModePage
+                {
+                    Subject = Subject,
+                    StudentName = StudentName
+                }));
+            }
+            else
+            {
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                    DisplayAlertAsync("Class Started", "Your teacher has started the class!", "OK"));
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not handle class-start update: {ex}");
+        }
+    }
+
+    private async void OnLeaveClassClicked(object? sender, EventArgs e)
     {
         try
         {
             var studentService = new StudentService();
-            if (Guid.TryParse(StudentId, out Guid id))
+            if (!Guid.TryParse(StudentId, out var id))
             {
-                await studentService.UpdateStudentStatusAsync(id, "left", false);
+                throw new InvalidOperationException("The student ID is invalid.");
             }
-            await Navigation.PopToRootAsync();
+
+            await studentService.UpdateStudentStatusAsync(id, "left", false);
+            await MainThread.InvokeOnMainThreadAsync(() => Navigation.PopToRootAsync());
         }
         catch (Exception ex)
         {
-            await DisplayAlertAsync("Error", $"Could not leave: {ex.Message}", "OK");
+            System.Diagnostics.Debug.WriteLine($"Could not leave class: {ex}");
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Error", $"Could not leave: {ex.Message}", "OK"));
         }
     }
 }

@@ -23,7 +23,7 @@ public class StudentService
 
         var client = SupabaseService.Instance.Client;
         var response = await client.From<Student>().Insert(student);
-        return response.Models.FirstOrDefault() ?? student;
+        return response?.Models?.FirstOrDefault() ?? student;
     }
 
     public async Task<Student?> GetStudentAsync(Guid studentId)
@@ -60,21 +60,15 @@ public class StudentService
 
     public async Task UpdateStudentStatusAsync(Guid studentId, string status, bool isOnline)
     {
-        try
-        {
-            var client = SupabaseService.Instance.Client;
-            await client
-                .From<Student>()
-                .Where(s => s.Id == studentId)
-                .Set(s => s.Status, status)
-                .Set(s => s.IsOnline, isOnline)
-                .Set(s => s.LastSeenAt, DateTime.UtcNow)
-                .Update();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error updating status: {ex.Message}");
-        }
+        var client = SupabaseService.Instance.Client;
+        var query = client
+            .From<Student>()
+            .Where(s => s.Id == studentId)
+            .Set(s => s.Status, status)
+            .Set(s => s.IsOnline, isOnline)
+            .Set(s => s.LastSeenAt!, DateTime.UtcNow);
+
+        await query.Update();
     }
 
     public async Task<bool> StudentLeftRoomAsync(Guid studentId)
@@ -82,15 +76,15 @@ public class StudentService
         var client = SupabaseService.Instance.Client;
 
         
-        var response = await client
+        var query = client
             .From<Student>()
             .Where(s => s.Id == studentId)
             .Set(s => s.Status, "left")
             .Set(s => s.IsOnline, false)
-            .Set(s => s.LastSeenAt, DateTime.UtcNow)
-            .Update(); 
+            .Set(s => s.LastSeenAt!, DateTime.UtcNow);
+        var response = await query.Update();
 
-        return response != null && response.Models.Any();
+        return response?.Models?.Any() == true;
     }
 
     public async Task<int> GetStudentCountInRoomAsync(Guid roomId)

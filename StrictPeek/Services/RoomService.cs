@@ -21,7 +21,7 @@ public class RoomService
 
         var client = SupabaseService.Instance.Client;
         var response = await client.From<Room>().Insert(room);
-        return response.Models.FirstOrDefault() ?? room;
+        return response?.Models?.FirstOrDefault() ?? room;
     }
 
     public async Task<Room?> GetRoomByCodeAsync(string code)
@@ -42,7 +42,7 @@ public class RoomService
             .Where(r => r.HostId == hostId)
             .Order("created_at", Supabase.Postgrest.Constants.Ordering.Descending)
             .Get();
-        return response.Models;
+        return response.Models ?? new List<Room>();
     }
 
     public async Task<Room?> UpdateRoomStatusAsync(Guid roomId, string status)
@@ -55,19 +55,17 @@ public class RoomService
             .Where(r => r.Id == roomId)
             .Set(r => r.Status, status);
 
-        // Kung "active", i-set ang started_at
         if (status == "active")
         {
-            query = query.Set(r => r.StartedAt, DateTime.UtcNow);
+            query = query.Set(r => r.StartedAt!, DateTime.UtcNow);
         }
-        // Kung "ended", i-set ang ended_at
         else if (status == "ended")
         {
-            query = query.Set(r => r.EndedAt, DateTime.UtcNow);
+            query = query.Set(r => r.EndedAt!, DateTime.UtcNow);
         }
 
         var response = await query.Update();
-        return response.Models.FirstOrDefault();
+        return response?.Models?.FirstOrDefault();
     }
 
     public async Task<bool> DeleteRoomAsync(Guid roomId)

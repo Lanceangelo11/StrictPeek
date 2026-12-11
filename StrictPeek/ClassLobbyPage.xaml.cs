@@ -55,10 +55,14 @@ public partial class ClassLobbyPage : ContentPage
         }
         finally
         {
-            MainThread.BeginInvokeOnMainThread(async () =>
+            try
             {
-                await Navigation.PopAsync();
-            });
+                await MainThread.InvokeOnMainThreadAsync(() => Navigation.PopAsync());
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error returning from class lobby: {ex}");
+            }
         }
     }
 
@@ -81,7 +85,8 @@ public partial class ClassLobbyPage : ContentPage
             var room = await _roomService.GetRoomByCodeAsync(SessionCode);
             if (room is null)
             {
-                await DisplayAlertAsync("Room unavailable", "Room not found in the database.", "OK");
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                    DisplayAlertAsync("Room unavailable", "Room not found in the database.", "OK"));
                 return;
             }
 
@@ -92,7 +97,8 @@ public partial class ClassLobbyPage : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error opening class lobby: {ex}");
-            await DisplayAlertAsync("Connection error", "Could not load the class lobby. Check your connection and try again.", "OK");
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Connection error", "Could not load the class lobby. Check your connection and try again.", "OK"));
         }
     }
 
@@ -100,10 +106,24 @@ public partial class ClassLobbyPage : ContentPage
     {
         base.OnDisappearing();
 
-        if (_realtimeChannel is not null)
+        var channel = _realtimeChannel;
+        _realtimeChannel = null;
+        if (channel is not null)
         {
-            SupabaseService.Instance.Client.Realtime.Remove(_realtimeChannel);
-            _realtimeChannel = null;
+            _ = Task.Run(() => UnsubscribeRealtime(channel));
+        }
+    }
+
+    private void UnsubscribeRealtime(Supabase.Realtime.RealtimeChannel channel)
+    {
+        try
+        {
+            channel.Unsubscribe();
+            SupabaseService.Instance.Client.Realtime.Remove(channel);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error closing class-lobby realtime channel: {ex}");
         }
     }
 
@@ -113,7 +133,7 @@ public partial class ClassLobbyPage : ContentPage
         {
             var dbStudents = await _studentService.GetStudentsInRoomAsync(_currentRoomId);
 
-            MainThread.BeginInvokeOnMainThread(() =>
+            await MainThread.InvokeOnMainThreadAsync(() =>
             {
                 Students.Clear();
                 foreach (var s in dbStudents)
@@ -152,16 +172,23 @@ public partial class ClassLobbyPage : ContentPage
                 {
                     MainThread.BeginInvokeOnMainThread(() =>
                     {
-                        if (!Students.Any(x => x.Name == newStudent.Name))
+                        try
                         {
-                            Students.Add(new StudentUI
+                            if (!Students.Any(x => x.Name == newStudent.Name))
                             {
-                                Initials = newStudent.Initials,
-                                Name = newStudent.Name,
-                                Status = newStudent.Status,
-                                AvatarColor = Color.FromArgb(newStudent.AvatarColor),
-                                StatusColor = Colors.Green
-                            });
+                                Students.Add(new StudentUI
+                                {
+                                    Initials = newStudent.Initials,
+                                    Name = newStudent.Name,
+                                    Status = newStudent.Status,
+                                    AvatarColor = Color.FromArgb(newStudent.AvatarColor),
+                                    StatusColor = Colors.Green
+                                });
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"Error applying student insert: {ex}");
                         }
                     });
                 }
@@ -183,15 +210,18 @@ public partial class ClassLobbyPage : ContentPage
                     {
                         MainThread.BeginInvokeOnMainThread(() =>
                         {
-                            var existingStudent = Students.FirstOrDefault(x => x.Name == updatedStudent.Name);
-
-                            if (existingStudent != null)
+                            try
                             {
-                                if (updatedStudent.Status == "left" || updatedStudent.IsOnline == false)
+                                var existingStudent = Students.FirstOrDefault(x => x.Name == updatedStudent.Name);
+                                if (existingStudent is not null &&
+                                    (updatedStudent.Status == "left" || !updatedStudent.IsOnline))
                                 {
-                                    System.Diagnostics.Debug.WriteLine($"{updatedStudent.Name} has left the room");
                                     Students.Remove(existingStudent);
                                 }
+                            }
+                            catch (Exception ex)
+                            {
+                                System.Diagnostics.Debug.WriteLine($"Error applying student update: {ex}");
                             }
                         });
                     }
@@ -211,37 +241,62 @@ public partial class ClassLobbyPage : ContentPage
 
     private async void OnCopyCodeClicked(object? sender, EventArgs e)
     {
-        await Clipboard.Default.SetTextAsync(SessionCode);
-        await DisplayAlertAsync("Copied", "Session code copied successfully!", "OK");
+        try
+        {
+            await Clipboard.Default.SetTextAsync(SessionCode);
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Copied", "Session code copied successfully!", "OK"));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not copy session code: {ex}");
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Error", "Could not copy the session code.", "OK"));
+        }
     }
 
     private async void OnLobbyToggled(object? sender, ToggledEventArgs e)
     {
-        string status = e.Value ? "open" : "closed";
-        await DisplayAlertAsync("Lobby Status", $"The class lobby is now {status}.", "OK");
+        try
+        {
+            string status = e.Value ? "open" : "closed";
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Lobby Status", $"The class lobby is now {status}.", "OK"));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Could not display lobby status: {ex}");
+        }
     }
 
     private async void OnStartClassClicked(object? sender, EventArgs e)
     {
-        bool answer = await DisplayAlertAsync("Start Class", "Are you sure you want to start this class session?", "Start", "Cancel");
-
-        if (answer)
+        try
         {
-            try
-            {
-                await _roomService.UpdateRoomStatusAsync(_currentRoomId, "active");
+            bool answer = await DisplayAlertAsync(
+                "Start Class",
+                "Are you sure you want to start this class session?",
+                "Start",
+                "Cancel");
 
-                await Navigation.PushAsync(new LiveClassPage
-                {
-                    SessionCode = SessionCode,
-                    Subject = Subject,
-                    Section = Section
-                });
-            }
-            catch (Exception ex)
+            if (!answer)
             {
-                await DisplayAlertAsync("Error", $"Failed to start class: {ex.Message}", "OK");
+                return;
             }
+
+            await _roomService.UpdateRoomStatusAsync(_currentRoomId, "active");
+            await MainThread.InvokeOnMainThreadAsync(() => Navigation.PushAsync(new LiveClassPage
+            {
+                SessionCode = SessionCode,
+                Subject = Subject,
+                Section = Section
+            }));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to start class: {ex}");
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                DisplayAlertAsync("Error", $"Failed to start class: {ex.Message}", "OK"));
         }
     }
 }

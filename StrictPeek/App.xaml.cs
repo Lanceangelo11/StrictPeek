@@ -1,6 +1,8 @@
 ﻿using Microsoft.Maui.Controls;
 using StrictPeek.Services;
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace StrictPeek;
 
@@ -9,57 +11,217 @@ public partial class App : Application
     public static string CurrentStudentId { get; set; } = string.Empty;
     public static bool IsExamActive { get; set; } = false;
 
+    private readonly object _statusUpdateSync = new();
+    private readonly SemaphoreSlim _statusUpdateLock = new(1, 1);
+    private CancellationTokenSource? _pendingOffTaskCts;
+    private bool _deviceEventsSubscribed;
+
     public App()
     {
         InitializeComponent();
 
-        DeviceDetectionService.Instance.ScreenStateChanged += OnScreenStateChanged;
-        DeviceDetectionService.Instance.DeviceUnlocked += OnDeviceUnlocked;
+        SubscribeDeviceEvents();
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
+        SubscribeDeviceEvents();
+
         var window = new Window(new AppShell());
-
-        window.Stopped += async (s, e) =>
-        {
-            if (!string.IsNullOrEmpty(CurrentStudentId) && Guid.TryParse(CurrentStudentId, out Guid id))
-            {
-                var studentService = new StudentService();
-                await studentService.UpdateStudentStatusAsync(id, "off-task", false);
-            }
-        };
-
-        window.Resumed += async (s, e) =>
-        {
-            if (!string.IsNullOrEmpty(CurrentStudentId) && Guid.TryParse(CurrentStudentId, out Guid id))
-            {
-                var studentService = new StudentService();
-                await studentService.UpdateStudentStatusAsync(id, "focused", true);
-            }
-        };
+        window.Stopped += OnWindowStopped;
+        window.Resumed += OnWindowResumed;
+        window.Destroying += OnWindowDestroying;
 
         return window;
     }
 
-    private async void OnScreenStateChanged(bool isScreenOn)
+    private void SubscribeDeviceEvents()
     {
-        if (!string.IsNullOrEmpty(CurrentStudentId) && Guid.TryParse(CurrentStudentId, out Guid id))
+        if (_deviceEventsSubscribed)
         {
-            var studentService = new StudentService();
-            if (!isScreenOn)
+            return;
+        }
+
+        DeviceDetectionService.Instance.ScreenStateChanged += OnScreenStateChanged;
+        DeviceDetectionService.Instance.DeviceLocked += OnDeviceLocked;
+        DeviceDetectionService.Instance.DeviceUnlocked += OnDeviceUnlocked;
+        _deviceEventsSubscribed = true;
+    }
+
+    private void UnsubscribeDeviceEvents()
+    {
+        if (!_deviceEventsSubscribed)
+        {
+            return;
+        }
+
+        DeviceDetectionService.Instance.ScreenStateChanged -= OnScreenStateChanged;
+        DeviceDetectionService.Instance.DeviceLocked -= OnDeviceLocked;
+        DeviceDetectionService.Instance.DeviceUnlocked -= OnDeviceUnlocked;
+        _deviceEventsSubscribed = false;
+
+        lock (_statusUpdateSync)
+        {
+            CancelPendingOffTaskLocked();
+        }
+    }
+
+    private async void OnWindowStopped(object? sender, EventArgs e)
+    {
+        try
+        {
+            await UpdateStatusWithDebounceAsync("off-task", false);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Window stop status update failed: {ex}");
+        }
+    }
+
+    private async void OnWindowResumed(object? sender, EventArgs e)
+    {
+        try
+        {
+            await UpdateStatusWithDebounceAsync("focused", true);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Window resume status update failed: {ex}");
+        }
+    }
+
+    private void OnWindowDestroying(object? sender, EventArgs e)
+    {
+        if (sender is Window window)
+        {
+            window.Stopped -= OnWindowStopped;
+            window.Resumed -= OnWindowResumed;
+            window.Destroying -= OnWindowDestroying;
+        }
+
+        UnsubscribeDeviceEvents();
+    }
+
+    private void OnScreenStateChanged(bool isScreenOn)
+    {
+        if (!isScreenOn)
+        {
+            _ = UpdateStatusWithDebounceAsync("off-task", false);
+        }
+    }
+
+    private void OnDeviceLocked()
+    {
+        _ = UpdateStatusWithDebounceAsync("off-task", false);
+    }
+
+    private void OnDeviceUnlocked()
+    {
+        _ = UpdateStatusWithDebounceAsync("focused", true);
+    }
+
+    private async Task UpdateStatusWithDebounceAsync(string status, bool isOnline)
+    {
+        CancellationTokenSource? debounceCts = null;
+        var cancellationToken = CancellationToken.None;
+
+        if (status == "off-task")
+        {
+            lock (_statusUpdateSync)
             {
-                await studentService.UpdateStudentStatusAsync(id, "off-task", false);
+                CancelPendingOffTaskLocked();
+                debounceCts = new CancellationTokenSource();
+                _pendingOffTaskCts = debounceCts;
+                cancellationToken = debounceCts.Token;
+            }
+        }
+        else
+        {
+            lock (_statusUpdateSync)
+            {
+                CancelPendingOffTaskLocked();
+            }
+        }
+
+        try
+        {
+            if (debounceCts is not null)
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(1500), cancellationToken).ConfigureAwait(false);
+            }
+
+            await _statusUpdateLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                if (debounceCts is not null)
+                {
+                    lock (_statusUpdateSync)
+                    {
+                        if (!ReferenceEquals(_pendingOffTaskCts, debounceCts))
+                        {
+                            return;
+                        }
+
+                        _pendingOffTaskCts = null;
+                    }
+                }
+
+                if (!Guid.TryParse(CurrentStudentId, out var studentId))
+                {
+                    System.Diagnostics.Debug.WriteLine("Cannot update student status because the current student ID is invalid.");
+                    return;
+                }
+
+                var studentService = new StudentService();
+                await studentService.UpdateStudentStatusAsync(studentId, status, isOnline).ConfigureAwait(false);
+            }
+            finally
+            {
+                _statusUpdateLock.Release();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            System.Diagnostics.Debug.WriteLine("Pending off-task status cancelled because the student returned.");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error updating student status: {ex}");
+        }
+        finally
+        {
+            if (debounceCts is not null)
+            {
+                lock (_statusUpdateSync)
+                {
+                    if (ReferenceEquals(_pendingOffTaskCts, debounceCts))
+                    {
+                        _pendingOffTaskCts = null;
+                    }
+
+                    debounceCts.Dispose();
+                }
             }
         }
     }
 
-    private async void OnDeviceUnlocked()
+    private void CancelPendingOffTaskLocked()
     {
-        if (!string.IsNullOrEmpty(CurrentStudentId) && Guid.TryParse(CurrentStudentId, out Guid id))
+        var pendingCts = _pendingOffTaskCts;
+        _pendingOffTaskCts = null;
+
+        if (pendingCts is null)
         {
-            var studentService = new StudentService();
-            await studentService.UpdateStudentStatusAsync(id, "focused", true);
+            return;
+        }
+
+        try
+        {
+            pendingCts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            System.Diagnostics.Debug.WriteLine("Pending off-task cancellation source was already disposed.");
         }
     }
 }

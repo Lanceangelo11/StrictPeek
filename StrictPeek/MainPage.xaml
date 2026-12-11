@@ -1,7 +1,8 @@
 ﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="StrictPeek.MainPage"
-             BackgroundColor="{StaticResource Gray100}">
+             BackgroundColor="{StaticResource Gray100}"
+             Shell.NavBarIsVisible="False">
 
     <ScrollView>
         <VerticalStackLayout Padding="24" Spacing="24" VerticalOptions="Center">
